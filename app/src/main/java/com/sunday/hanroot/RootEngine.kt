@@ -594,7 +594,8 @@ object RootEngine {
      * 严格还原 uarbuild/auto_run.sh 的"开机满 3 分钟 + 连续 3 次稳定"机制：
      *   sys.boot_completed == 1 && uptime >= 180 && idle >= 550
      * 三个条件同时满足才记 1 次稳定；任意一次不满足立刻清零重来；
-     * 连续 stableRounds(3) 次满足才返回；每轮固定 sleep 8s；最多 maxRounds(90) 轮。
+     * 连续 stableRounds(3) 次满足才返回；每轮固定 sleep 2s（原 8s，缩短轮询间隔约省 18s）；
+     * 最多 maxRounds(360) 轮（总超时仍是 12 分钟）。
      * idle 取自真实命令 `top -b -n 1 -m 1 2>/dev/null | sed -n '4p'` 中的 `NNN%idle`，
      * 而不是 /proc/loadavg 近似值（原脚本实测 18:26 出现 idle 9->579 波动，单次高会误判）。
      */
@@ -602,9 +603,12 @@ object RootEngine {
         minUptimeSec: Long = 180,
         minIdle: Int = 550,
         stableRounds: Int = 3,
-        maxRounds: Int = 90,
+        maxRounds: Int = 360,
         onProgress: (String) -> Unit
     ) {
+        val pollMs = 2000L
+        // 负载持续偏高宽限：160 秒（原 20 轮 × 8s；2s 轮询下等价 80 轮）
+        val loadGraceRounds = 80
         // 兼容 "93%idle" / "93% idle" / "93.0%idle" 等 toybox top 输出格式
         val idleRe = Regex("""(\d+(?:\.\d+)?)%?\s*idle""", RegexOption.IGNORE_CASE)
         var stable = 0
@@ -620,7 +624,7 @@ object RootEngine {
                 firstEligibleRound = round
             }
             // 开机已满足但 idle 长时间不达标：直接终止，避免一直空等
-            if (firstEligibleRound > 0 && round - firstEligibleRound >= 20 && stable < stableRounds) {
+            if (firstEligibleRound > 0 && round - firstEligibleRound >= loadGraceRounds && stable < stableRounds) {
                 throw IllegalStateException(
                     "CPU 负载持续偏高（idle<$minIdle%），请关闭高占用应用后稍后再试"
                 )
@@ -633,7 +637,7 @@ object RootEngine {
                        "idle=${idle}% 门槛=$minIdle% stable=$stable/$stableRounds")
 
             if (stable >= stableRounds) return
-            Thread.sleep(8000)
+            Thread.sleep(pollMs)
         }
         throw IllegalStateException(
             "等待稳定超时：${maxRounds} 轮内未达成 " +
