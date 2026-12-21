@@ -265,8 +265,8 @@ class MainActivity : AppCompatActivity() {
         // 主操作
         btnStart.setOnClickListener {
             if (busy) return@setOnClickListener
-            // 点击即弹风险提示，3 秒倒计时后手动确认才继续
-            showRiskDialog { checkAndStartFlow() }
+            // 点击直接执行（不再弹风险提示确认）
+            checkAndStartFlow()
         }
         btnFixLsposed.setOnClickListener {
             if (busy || !rootDone) return@setOnClickListener
@@ -1232,50 +1232,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-    }
-
-    /** 风险提示弹窗：3 秒倒计时后才允许手动确认 */
-    private fun showRiskDialog(onConfirm: () -> Unit) {
-        val view = layoutInflater.inflate(R.layout.dialog_risk, null, false)
-        val dialog = Dialog(this)
-        dialog.setContentView(view)
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.window?.setDimAmount(0.7f)
-        dialog.setCanceledOnTouchOutside(false)
-        setDialogText(view.findViewById(R.id.dialogRiskMessage), getString(R.string.risk_message))
-
-        val btnConfirm = view.findViewById<Button>(R.id.btnRiskConfirm)
-        btnConfirm.isEnabled = false
-        btnConfirm.setBackgroundResource(R.drawable.bg_btn_disabled)
-        btnConfirm.setTextColor(ContextCompat.getColor(this, R.color.btn_disabled_text))
-
-        var left = 3
-        btnConfirm.text = getString(R.string.risk_countdown, left)
-
-        val handler = Handler(Looper.getMainLooper())
-        val tick = object : Runnable {
-            override fun run() {
-                if (!dialog.isShowing) return
-                if (left > 0) {
-                    btnConfirm.text = getString(R.string.risk_countdown, left)
-                    left--
-                    handler.postDelayed(this, 1000)
-                } else {
-                    btnConfirm.isEnabled = true
-                    btnConfirm.text = getString(R.string.risk_confirm)
-                    btnConfirm.setBackgroundResource(R.drawable.bg_btn_primary)
-                    btnConfirm.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.primary_text))
-                }
-            }
-        }
-
-        view.findViewById<Button>(R.id.btnRiskCancel).setOnClickListener { dialog.dismiss() }
-        btnConfirm.setOnClickListener {
-            dialog.dismiss()
-            onConfirm()
-        }
-        dialog.show()
-        handler.post(tick)
     }
 
     private fun openGithub() {
