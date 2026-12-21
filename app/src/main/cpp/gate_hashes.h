@@ -7,8 +7,8 @@
  * GATE_DEX_SHA256 : classes.dex 的 SHA-256（每次 Kotlin 源码变化都会变）
  * GATE_DEX_CRC32  : classes.dex 的 CRC32（同上）
  */
-#define GATE_CERT_SHA256 "d30fb471dff899b9ed80ceee18af89d98ba7a8510ee8347f681face1b1ba3f12"
-#define GATE_DEX_SHA256  "825cf67d9ed90b878fbd511abad3575d66e9174fce4dcfb7ba158c1c769de58e"
-#define GATE_DEX_CRC32   0x25fa13fdu
+#define GATE_CERT_SHA256 "3974abe51dc071cf40ae6b8a44b51b885e082a70ceea474a68b52054956af399"
+#define GATE_DEX_SHA256  "75551aa8407d5f560c4b1ce4c32b939baafde489103489729a1c6eecb21faedc"
+#define GATE_DEX_CRC32   0xf823953cu
 
 #endif /* HANROOT_GATE_HASHES_H */

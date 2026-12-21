@@ -509,20 +509,22 @@ object RootEngine {
         return DeviceInfo(model, system, uname, uptime, ksuLoaded)
     }
 
-    enum class KernelMode { TARGET_515194, TARGET_515180, KSU_510, UNSUPPORTED }
+    enum class KernelMode { TARGET_515194, TARGET_515180, TARGET_515104, KSU_510, UNSUPPORTED }
 
     data class DeviceInfo(val model: String, val systemVersion: String, val kernel: String,
                           val uptimeSec: Long, val ksuLoaded: Boolean) {
         /**
-         * 5.15.194/5.15.180 走各自内置 payload + ko_patch；5.10.* 走 143204 竞态链（pwn_stage_510 + ko_patch）；其他内核拦截。
+         * 5.15.194/5.15.180/5.15.104 走各自内置 payload + ko_patch；5.10.* 走 143204 竞态链（pwn_stage_510 + ko_patch）；其他内核拦截。
          * 【放宽哈希】同一安卓大版本的内核通常是同一份 GKI 构建，但实测 5.15.194 的不同构建
          * （MAG-AN00 gd1cdcc28f0f7 vs AMM-AN00 gef70c8ac1ab0）符号地址整体偏移且
          * sk_buff/io_ring_ctx/task_struct 布局不同，必须按完整构建串分流 payload。
+         * 5.15.104（MAG-AN00 g6e2ee47b25cb，MagicOS 8.0.0.112）同样按完整构建串单独标定。
          */
         val kernelMode: KernelMode
             get() = when {
                 kernel.startsWith("5.15.194-") -> KernelMode.TARGET_515194
                 kernel.startsWith("5.15.180-") -> KernelMode.TARGET_515180
+                kernel.startsWith("5.15.104-") -> KernelMode.TARGET_515104
                 kernel.startsWith("5.10.") -> KernelMode.KSU_510
                 else -> KernelMode.UNSUPPORTED
             }
@@ -537,6 +539,7 @@ object RootEngine {
         val pwnAsset: String
             get() = when (kernelMode) {
                 KernelMode.TARGET_515180 -> "pwn_stage_180"
+                KernelMode.TARGET_515104 -> "pwn_stage_104"
                 KernelMode.TARGET_515194 ->
                     // 荣耀300 AMM-AN00 的 5.15.194-gef70c8ac1ab0 与 90GT 的 gd1cdcc28f0f7
                     // 虽同主版本但符号地址与 BTF 结构布局不同，专用参数表重新标定过。

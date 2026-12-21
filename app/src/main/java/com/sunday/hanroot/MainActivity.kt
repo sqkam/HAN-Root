@@ -824,6 +824,7 @@ class MainActivity : AppCompatActivity() {
                 val chainRes = when (info.kernelMode) {
                     RootEngine.KernelMode.TARGET_515194,
                     RootEngine.KernelMode.TARGET_515180,
+                    RootEngine.KernelMode.TARGET_515104,
                     RootEngine.KernelMode.KSU_510 -> R.string.chain_143204
                     else -> R.string.compat_bad
                 }
@@ -1148,6 +1149,7 @@ class MainActivity : AppCompatActivity() {
         val items = listOf(
             Triple(view.findViewById<TextView>(R.id.optCompat194), RootEngine.KernelMode.TARGET_515194, R.string.compat_ok),
             Triple(view.findViewById<TextView>(R.id.optCompat180), RootEngine.KernelMode.TARGET_515180, R.string.compat_ok_515180),
+            Triple(view.findViewById<TextView>(R.id.optCompat104), RootEngine.KernelMode.TARGET_515104, R.string.compat_ok_515104),
             Triple(view.findViewById<TextView>(R.id.optCompat510), RootEngine.KernelMode.KSU_510, R.string.compat_ok_510)
         )
         items.forEach { (tv, mode, labelRes) ->
